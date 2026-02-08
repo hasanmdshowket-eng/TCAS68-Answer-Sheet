@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCAS68 English A-Level: Digital Answer Sheet</title>
+    <style>
+        /* ACADEMIC THEME - TIMES NEW ROMAN */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #c0392b;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #f8f9fa;
+            --border: #dee2e6;
+        }
+
+        body {
+            font-family: "Times New Roman", Times, serif;
+            background-color: #f4f6f8;
+            color: #000;
+            margin: 0;
+            padding: 30px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border-top: 8px solid var(--primary);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            border-bottom: 3px double #000;
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 28pt;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+        }
+
+        h2 {
+            margin: 10px 0 0 0;
+            font-size: 16pt;
+            font-weight: normal;
+            font-style: italic;
+            color: #555;
+        }
+
+        .exam-meta {
+            margin-top: 15px;
+            font-size: 12pt;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-weight: bold;
+        }
+
+        /* STUDENT INFO SECTION */
+        .student-info {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .input-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            font-size: 11pt;
+            margin-bottom: 5px;
+        }
+
+        .input-group input {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 12pt;
+        }
+
+        /* INSTRUCTIONS & GRID */
+        .instruction-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 25px;
+            font-size: 12pt;
+        }
+
+        .sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .q-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+
+        .q-item:hover {
+            background: #fdfdfd;
+            border-color: #ddd;
+        }
+
+        .q-num {
+            font-weight: bold;
+            width: 30px;
+            font-size: 13pt;
+        }
+
+        .options {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* CUSTOM BUBBLES */
+        .bubble-label {
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid #7f8c8d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12pt;
+            font-weight: bold;
+            transition: all 0.2s;
+            background: #fff;
+        }
+
+        input[type="radio"] { display: none; }
+
+        input[type="radio"]:checked + .bubble-label {
+            background-color: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        .bubble-label:hover { background-color: #ecf0f1; }
+
+        /* BUTTONS */
+        .actions {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+        }
+
+        .btn {
+            font-family: "Times New Roman", Times, serif;
+            font-size: 14pt;
+            padding: 12px 30px;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-grade {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(44, 62, 80, 0.3);
+        }
+        .btn-grade:hover { background-color: var(--secondary); transform: translateY(-2px); }
+
+        .btn-download {
+            background-color: var(--success);
+            color: white;
+            display: none; /* Hidden by default */
+            box-shadow: 0 4px 6px rgba(39, 174, 96, 0.3);
+        }
+        .btn-download:hover { background-color: #219150; transform: translateY(-2px); }
+
+        /* REPORT SECTION */
+        #gradingReport {
+            display: none;
+            margin-top: 50px;
+            border: 3px solid var(--primary);
+            padding: 40px;
+            position: relative;
+            background: #fff;
+        }
+
+        .report-header {
+            text-align: center;
+            background: #f0f2f5;
+            padding: 20px;
+            margin: -40px -40px 30px -40px;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .score-display {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+
+        .big-score {
+            font-size: 56pt;
+            font-weight: bold;
+            line-height: 1;
+            color: var(--primary);
+        }
+
+        /* SKILL BARS */
+        .skills-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media(max-width: 768px) { .skills-container { grid-template-columns: 1fr; } }
+
+        .skill-card {
+            margin-bottom: 20px;
+        }
+
+        .skill-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 12pt;
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            background: #e9ecef;
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #cbd5e0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 10pt;
+            font-weight: bold;
+        }
+
+        /* TIPS & MISTAKES */
+        .section-title {
+            font-size: 18pt;
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary);
+            margin-top: 40px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .tips-box {
+            background-color: #e8f4f8;
+            padding: 25px;
+            border-left: 6px solid #3498db;
+            border-radius: 4px;
+        }
+
+        .tips-list li { margin-bottom: 12px; }
+
+        .mistakes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+
+        .mistake-item {
+            border: 1px solid var(--accent);
+            background: #fdedec;
+            padding: 10px;
+            text-align: center;
+            border-radius: 6px;
+        }
+
+        .mistake-item strong { color: var(--accent); font-size: 14pt; }
+        
+        /* Badge colors */
+        .badge-excellent { color: var(--success); }
+        .badge-average { color: var(--warning); }
+        .badge-poor { color: var(--accent); }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>English A-Level (TCAS68)</h1>
+        <h2>Computerized Answer Sheet & Grading System</h2>
+        <div class="exam-meta">
+            <span>Subject Code: 82</span>
+            <span>Set: A</span>
+            <span>Time: 90 Minutes</span>
+            <span>Max Score: 100</span>
+        </div>
+    </header>
+
+    <!-- Student Info Section -->
+    <div class="student-info">
+        <div class="input-group">
+            <label for="studentName">Student Name / Surname</label>
+            <input type="text" id="studentName" placeholder="Enter your full name">
+        </div>
+        <div class="input-group">
+            <label for="studentID">Student ID / Seat No.</label>
+            <input type="text" id="studentID" placeholder="e.g. 68001">
+        </div>
+    </div>
+
+    <div class="instruction-box">
+        <strong>Directions:</strong> Select the best answer (1, 2, 3, or 4) for each item. Ensure your student details are filled in above. Once finished, click <strong>"Grade Exam"</strong> to generate your performance report and download the result.
+    </div>
+
+    <form id="answerForm">
+        <div class="sheet-grid" id="gridContainer">
+            <!-- Items 1-80 Injected Here -->
+        </div>
+
+        <div class="actions">
+            <button type="button" class="btn btn-grade" onclick="gradeExam()">Grade Exam & View Report</button>
+        </div>
+    </form>
+
+    <!-- REPORT SECTION -->
+    <div id="gradingReport">
+        <div class="report-header">
+            <h2 style="margin:0; text-transform: uppercase;">Official Grading Report</h2>
+            <div id="reportTimestamp" style="margin-top:5px; color:#777;"></div>
+        </div>
+
+        <div class="score-display">
+            <div class="score-label">Total Score</div>
+            <div class="big-score"><span id="finalScore">0</span><span style="font-size:24pt; color:#999;">/100</span></div>
+            <div id="scoreEval" style="font-size: 16pt; font-style: italic; margin-top: 10px;"></div>
+        </div>
+
+        <div class="section-title">Strengths & Weaknesses (Skill Analysis)</div>
+        <div class="skills-container" id="skillBars">
+            <!-- Skill Charts Injected Here -->
+        </div>
+
+        <div class="section-title">Examiner's Recommendations</div>
+        <div class="tips-box">
+            <ul class="tips-list" id="tipsContent"></ul>
+        </div>
+
+        <div class="section-title">Mistakes Log (Item Analysis)</div>
+        <p>Review the following items where your answer differed from the key.</p>
+        <div class="mistakes-grid" id="mistakesLog"></div>
+
+        <div class="actions">
+            <button type="button" class="btn btn-download" id="downloadBtn" onclick="downloadWordDoc()">
+                Download Report (.doc)
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 1. CONFIGURATION ---
+    const TOTAL_ITEMS = 80;
+    const answerKey = {
+        1:1, 2:1, 3:2, 4:3, 5:3, 6:2, 7:4, 8:1, 9:1, 10:2,
+        11:3, 12:4, 13:3, 14:2, 15:3, 16:2, 17:2, 18:2, 19:2, 20:3,
+        21:4, 22:4, 23:3, 24:2, 25:4, 26:2, 27:3, 28:1, 29:4, 30:3,
+        31:2, 32:1, 33:3, 34:1, 35:3, 36:4, 37:1, 38:4, 39:4, 40:4,
+        41:2, 42:1, 43:3, 44:4, 45:4, 46:1, 47:3, 48:1, 49:1, 50:3,
+        51:2, 52:3, 53:1, 54:4, 55:4, 56:1, 57:4, 58:1, 59:1, 60:3,
+        61:3, 62:3, 63:3, 64:4, 65:1, 66:4, 67:3, 68:2, 69:3, 70:1,
+        71:1, 72:2, 73:3, 74:1, 75:2, 76:2, 77:3, 78:1, 79:1, 80:4
+    };
+
+    const skills = [
+        { id: 'speak_sit', name: 'Speaking: Situational & Idioms', items: [1,2,3,4,5,6,7,8,9,10,11,12], tip: "Review functional phrases (Requests, Apologies) and politeness levels." },
+        { id: 'speak_logic', name: 'Speaking: Logic & Flow', items: [13,14,15,16,17,18,19,20], tip: "Track topic shifts and speaker attitude (positive/negative) in long dialogues." },
+        { id: 'read_detail', name: 'Reading: Visuals & Scanning', items: [21,22,23,24,25,26,39,40,41,42,43,44], tip: "Read the Question first. Scan for numbers and 'EXCEPT/NOT' keywords." },
+        { id: 'read_deep', name: 'Reading: Inference & Articles', items: [27,28,29,30,31,32,33,34,35,36,37,38,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60], tip: "Focus on first/last sentences of paragraphs. Use context clues for vocabulary." },
+        { id: 'write_gram', name: 'Writing: Grammar & Cloze', items: [61,62,63,64,65,66,67,68,69,70,71,72,73,74,75], tip: "Check Subject-Verb Agreement, Tenses, and Connectors (However vs Therefore)." },
+        { id: 'write_org', name: 'Writing: Paragraph Organization', items: [76,77,78,79,80], tip: "Identify Reference words (This, These) and Linkers to find the logical order." }
+    ];
+
+    // Global variable to store grading result for export
+    let lastGradingResult = null;
+
+    // --- 2. INIT GRID ---
+    const gridContainer = document.getElementById('gridContainer');
+    for (let i = 1; i <= TOTAL_ITEMS; i++) {
+        let html = `<div class="q-item"><span class="q-num">${i}.</span><div class="options">`;
+        for (let opt = 1; opt <= 4; opt++) {
+            html += `<input type="radio" name="q${i}" id="q${i}_${opt}" value="${opt}"><label class="bubble-label" for="q${i}_${opt}">${opt}</label>`;
+        }
+        html += `</div></div>`;
+        gridContainer.innerHTML += html;
+    }
+
+    // --- 3. GRADING LOGIC ---
+    function gradeExam() {
+        let correctCount = 0;
+        let mistakes = [];
+        let skillStats = {};
+        
+        skills.forEach(s => skillStats[s.id] = { ...s, total: s.items.length, correct: 0 });
+
+        for (let i = 1; i <= TOTAL_ITEMS; i++) {
+            const userAns = document.querySelector(`input[name="q${i}"]:checked`);
+            const key = answerKey[i];
+            const skillId = skills.find(s => s.items.includes(i)).id;
+            
+            if (userAns) {
+                const val = parseInt(userAns.value);
+                if (val === key) {
+                    correctCount++;
+                    skillStats[skillId].correct++;
+                } else {
+                    mistakes.push({ id: i, user: val, key: key });
+                }
+            } else {
+                mistakes.push({ id: i, user: "-", key: key });
+            }
+        }
+
+        const finalScore = (correctCount * 1.25).toFixed(2);
+        
+        // Save for Export
+        lastGradingResult = { finalScore, skillStats, mistakes, correctCount };
+
+        // Render Report
+        renderOnScreenReport(finalScore, skillStats, mistakes);
+    }
+
+    function renderOnScreenReport(score, stats, mistakes) {
+        document.getElementById('gradingReport').style.display = 'block';
+        document.getElementById('finalScore').innerText = score;
+        document.getElementById('reportTimestamp').innerText = "Generated on: " + new Date().toLocaleString();
+        
+        // Evaluation Text
+        const evalDiv = document.getElementById('scoreEval');
+        if (score >= 80) evalDiv.innerHTML = "<span class='badge-excellent'>Excellent Performance (Top Tier)</span>";
+        else if (score >= 60) evalDiv.innerHTML = "<span class='badge-average'>Good Standard (Competent)</span>";
+        else evalDiv.innerHTML = "<span class='badge-poor'>Needs Improvement (Foundation Review)</span>";
+
+        // Skills
+        const barsDiv = document.getElementById('skillBars');
+        const tipsDiv = document.getElementById('tipsContent');
+        barsDiv.innerHTML = "";
+        tipsDiv.innerHTML = "";
+        let hasWeakness = false;
+
+        Object.values(stats).forEach(s => {
+            const pct = Math.round((s.correct / s.total) * 100);
+            let color = pct >= 75 ? "#27ae60" : (pct >= 50 ? "#f39c12" : "#c0392b");
+            
+            barsDiv.innerHTML += `
+                <div class="skill-card">
+                    <div class="skill-header"><span>${s.name}</span><span>${pct}% (${s.correct}/${s.total})</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${color};">${pct}%</div></div>
+                </div>`;
+            
+            if (pct < 60) {
+                tipsDiv.innerHTML += `<li><strong>${s.name}:</strong> ${s.tip}</li>`;
+                hasWeakness = true;
+            }
+        });
+
+        if (!hasWeakness) tipsDiv.innerHTML = "<li><strong>Great job!</strong> Focus on maintaining your consistency and timing.</li>";
+
+        // Mistakes
+        const mistakesDiv = document.getElementById('mistakesLog');
+        mistakesDiv.innerHTML = mistakes.length === 0 ? "<p>Perfect Score!</p>" : "";
+        mistakes.forEach(m => {
+            mistakesDiv.innerHTML += `<div class="mistake-item"><strong>#${m.id}</strong><br>You: ${m.user} / Key: ${m.key}</div>`;
+        });
+
+        // Show Download Button
+        document.getElementById('downloadBtn').style.display = 'inline-block';
+        document.getElementById('gradingReport').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // --- 4. WORD EXPORT LOGIC ---
+    function downloadWordDoc() {
+        if (!lastGradingResult) return;
+
+        const name = document.getElementById('studentName').value || "Student";
+        const id = document.getElementById('studentID').value || "-";
+        const { finalScore, skillStats, mistakes } = lastGradingResult;
+
+        // Construct HTML for Word
+        let skillRows = "";
+        Object.values(skillStats).forEach(s => {
+            const pct = Math.round((s.correct / s.total) * 100);
+            const color = pct >= 75 ? "#27ae60" : (pct >= 50 ? "#f39c12" : "#c0392b");
+            skillRows += `
+                <tr>
+                    <td style="width: 40%; font-weight:bold;">${s.name}</td>
+                    <td style="width: 10%; text-align:center;">${pct}%</td>
+                    <td style="width: 50%;">
+                        <table style="width: 100%; border: none;">
+                            <tr>
+                                <td style="width: ${pct}%; background-color: ${color}; height: 15px; border:none;"></td>
+                                <td style="width: ${100-pct}%; background-color: #eee; height: 15px; border:none;"></td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            `;
+        });
+
+        let mistakeRows = "";
+        // Group mistakes into a table matrix (5 cols per row)
+        for(let i=0; i<mistakes.length; i++) {
+             if(i % 5 === 0) mistakeRows += "<tr>";
+             mistakeRows += `<td style="text-align:center; background-color:#fdedec;">Item <b>${mistakes[i].id}</b><br>Ans: ${mistakes[i].user}<br>Key: ${mistakes[i].key}</td>`;
+             if(i % 5 === 4) mistakeRows += "</tr>";
+        }
+        if(mistakes.length % 5 !== 0) mistakeRows += "</tr>";
+
+        const content = `
+            <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Report</title>
+            <style>
+                body { font-family: 'Times New Roman', serif; }
+                .header { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; }
+                h1 { font-size: 24pt; margin: 0; }
+                h2 { font-size: 14pt; font-style: italic; margin: 5px 0; }
+                .info-table { width: 100%; margin-bottom: 20px; border: 1px solid #000; border-collapse: collapse; }
+                .info-table td { padding: 10px; border: 1px solid #000; }
+                .score-box { text-align: center; font-size: 36pt; font-weight: bold; color: #2c3e50; margin: 20px 0; }
+                .section { font-size: 14pt; font-weight: bold; margin-top: 20px; border-bottom: 1px solid #000; }
+                .chart-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                .chart-table td { border: 1px solid #ddd; padding: 8px; }
+                .mistake-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10pt; }
+                .mistake-table td { border: 1px solid #c0392b; padding: 5px; }
+            </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>TCAS68 English A-Level</h1>
+                    <h2>Official Performance Report</h2>
+                    <p>Generated: ${new Date().toLocaleString()}</p>
+                </div>
+                
+                <table class="info-table">
+                    <tr>
+                        <td style="background-color: #f0f0f0; font-weight: bold;">Student Name</td>
+                        <td>${name}</td>
+                        <td style="background-color: #f0f0f0; font-weight: bold;">Student ID</td>
+                        <td>${id}</td>
+                    </tr>
+                </table>
+
+                <div class="score-box">
+                    Score: ${finalScore} / 100
+                </div>
+
+                <div class="section">Skill Analysis</div>
+                <table class="chart-table">
+                    ${skillRows}
+                </table>
+
+                <div class="section">Mistakes Log</div>
+                <table class="mistake-table">
+                    ${mistakeRows || "<tr><td>Perfect Score - No Mistakes</td></tr>"}
+                </table>
+                
+                <div class="section">Notes</div>
+                <p>Use this report to identify weak areas. Focus revision on skills with scores below 60%.</p>
+            </body></html>
+        `;
+
+        const blob = new Blob(['\ufeff', content], {
+            type: 'application/msword'
+        });
+        
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `TCAS68_Report_${id}.doc`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+
+</body>
+</html>
